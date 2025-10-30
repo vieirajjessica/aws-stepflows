@@ -1,0 +1,31 @@
+{
+  "Comment": "Exemplo de Step Function para validar arquivos",
+  "StartAt": "ValidarArquivo",
+  "States": {
+    "ValidarArquivo": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGIAO:ID_DA_CONTA:function:ValidarArquivo",
+      "Next": "ArquivoValido"
+    },
+    "ArquivoValido": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.valid",
+          "BooleanEquals": true,
+          "Next": "EnviarNotificacao"
+        }
+      ],
+      "Default": "RegistroErro"
+    },
+    "EnviarNotificacao": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGIAO:ID_DA_CONTA:function:EnviarSNS",
+      "End": true
+    },
+    "RegistroErro": {
+      "Type": "Fail",
+      "Cause": "Arquivo inv\u00e1lido"
+    }
+  }
+}
